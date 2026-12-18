@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Life Maxing</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Life Maxing">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fdf3f5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#fdf3f5;--card:#ffffff;--line:#f3dde3;--text:#2a2023;--mute:#9a8a8f;--acc:#d9608a;--accd:#ffffff;--bad:#c4435f}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1519;--card:#2a1d22;--line:#43303a;--text:#f6e9ec;--mute:#b8a0a8;--acc:#f08fb0;--accd:#2a1218;--bad:#ff8aa0}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.45 Outfit,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:540px;margin:0 auto;padding:22px 18px 90px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+h1{margin:0;font-size:27px;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 14px;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.btn.on{background:var(--acc);border-color:var(--acc);color:var(--accd)}
+.tabs{display:flex;gap:22px;margin-bottom:16px}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:0 0 6px;color:var(--mute);font-family:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.tab.on{color:var(--text);border-bottom-color:var(--acc)}
+.quote{margin:4px 0 26px}
+.quote p{margin:0;font-size:19px;line-height:1.4;font-weight:500;letter-spacing:-.01em}
+.quote small{display:block;margin-top:10px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.days{position:relative;display:flex;gap:2px;overflow-x:auto;margin:0 -18px 16px;padding:0 18px 6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.day{flex:0 0 auto;width:36px;padding:4px 0;text-align:center;background:none;border:0;border-radius:10px;color:var(--mute);font:inherit;cursor:pointer;opacity:.4}
+.day.today{opacity:.75}
+.day.on{opacity:1;background:var(--acc)}
+.day small{display:block;font-size:10px}
+.day b{display:block;font-size:14px;font-weight:600;line-height:1.4;color:var(--text)}
+.day.today small{color:var(--acc);font-weight:700}
+.day.on small,.day.on b{color:var(--accd)}
+.day.full b::after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:var(--acc);margin:1px auto -5px}
+.day.on.full b::after{background:var(--accd)}
+.dayhead{display:flex;justify-content:space-between;align-items:flex-end}
+.big{font-size:30px;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+.dsub{font-size:13px;color:var(--mute);margin-top:6px}
+.dsub b{color:var(--acc);font-weight:700}
+.cnt{font-size:15px;color:var(--mute);padding-bottom:2px}
+.bar{height:4px;background:var(--line);border-radius:2px;margin:14px 0 26px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:2px;width:0;transition:width .3s}
+.cat{margin-bottom:30px}
+.cat h2{margin:0 0 10px;font-size:18px;font-weight:600;letter-spacing:-.015em;display:flex;justify-content:space-between;align-items:baseline}
+.cat h2 span{font-size:13px;font-weight:500;color:var(--mute)}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:6px;overflow:hidden}
+.item{display:flex;align-items:center;gap:11px;padding:9px 12px;cursor:pointer;user-select:none}
+.box{flex:0 0 auto;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--mute);display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:var(--accd)}
+.item.done .box{background:var(--acc);border-color:var(--acc)}
+.item.done .t{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
+.t{flex:1;word-break:break-word;font-size:15px;font-weight:400}
+.t .nt{font-size:13px;font-weight:400;color:var(--mute);margin-top:2px;text-decoration:none}
+.nb{background:none;border:0;padding:6px;margin:-6px -6px -6px 0;color:var(--mute);opacity:.35;cursor:pointer;display:flex}
+.nb.has{opacity:1;color:var(--acc)}
+.nb svg{width:15px;height:15px}
+.ned{display:flex;gap:10px;align-items:center;padding:0 12px 9px 41px}
+.ned input{flex:1;min-width:0;background:none;color:var(--text);border:0;border-bottom:1px solid var(--acc);padding:6px 2px;font:inherit;font-size:16px;outline:0}
+.rm{background:none;border:0;color:var(--bad);font:inherit;font-size:13px;cursor:pointer;padding:4px}
+.edit{display:flex;gap:8px;align-items:center;padding:0 6px 0 12px}
+.edit input{flex:1;min-width:0;background:none;color:var(--text);border:0;padding:8px 0;font:inherit;font-size:16px;font-weight:400;outline:0}
+.x{background:none;border:0;color:var(--bad);font-size:20px;padding:2px 8px;cursor:pointer}
+.add{display:flex;gap:8px;align-items:center;padding:0 2px}
+.add input{flex:1;min-width:0;background:none;color:var(--text);border:0;padding:9px 0;font:inherit;font-size:16px;outline:0}
+.add input::placeholder{color:var(--mute);opacity:.4}
+.add button{background:none;border:0;color:var(--mute);opacity:.4;padding:6px 2px;font-family:inherit;font-size:12px;cursor:pointer}
+.plus{display:block;background:none;border:0;color:var(--mute);opacity:.3;font:inherit;font-size:18px;line-height:1;padding:4px 2px;cursor:pointer}
+.empty{color:var(--mute);font-size:14px;padding:4px 2px 8px;opacity:.7}
+.note{color:var(--mute);font-size:14px;margin:0 0 12px}
+.lockbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.tile.tbl{padding:12px 12px 4px}
+.tile.bk{padding:12px;margin-top:14px}
+.bk textarea{display:none;width:100%;height:80px;margin-top:10px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:8px 2px;text-align:center;border-top:1px solid var(--line)}
+th{font-size:11px;font-weight:600;color:var(--mute);border-top:0}
+th:first-child,td:first-child{text-align:left}
+.pc{color:var(--mute)}
+.pc.hi{color:var(--acc);font-weight:700}
+.status{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:var(--mute);pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div><h1>Life Maxing</h1><div class="sub" id="sub"></div></div>
+    <button class="btn" id="editBtn">Edit</button>
+  </header>
+  <div class="tabs">
+    <button class="tab on" id="tabDay">Day</button>
+    <button class="tab" id="tabOv">Overview</button>
+  </div>
+  <div id="view"></div>
+</div>
+<div class="status" id="status"></div>
+
+<script>
+(function(){
+  var START = new Date(2026,11,21); // Dec 21, 2026 (Monday)
+  var N = 21;
+  var CATS = [
+    {id:"acc",   name:"Accountability Maxing", short:"Account."},
+    {id:"dis",   name:"Discipline Maxing",     short:"Discipl."},
+    {id:"face",  name:"Face Maxing",           short:"Face"},
+    {id:"body",  name:"Body Maxing",           short:"Body"},
+    {id:"skill", name:"Skill Maxing",          short:"Skill"},
+    {id:"hair",  name:"Hair Maxing",           short:"Hair"}
+  ];
+  // Starting list, used only the first time the app opens on a device
+  var SEED = [
+    ["acc","Complete 1 to-do"],["acc","Reply to messages"],
+    ["dis","Gym"],["dis","Work: 4h minimum"],["dis","Sleep: 7h minimum"],["dis","No soft drinks"],["dis","Take supplements"],
+    ["face","Morning skincare"],["face","Night skincare"],["face","Midday skincare"],["face","Face massage"],
+    ["body","Body peeling"],["body","Body oil"],["body","Body lotion"],
+    ["skill","Push-ups: 1 set"],["skill","Plank: 20 sec"],["skill","Espa\u00f1ol: Duolingo"],["skill","Espa\u00f1ol: 10 min"],["skill","Espa\u00f1ol: 5 new words"],["skill","Daily selfie"]
+  ];
+  var WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var WDL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  // One quote per day (day 1 to 21)
+  var QUOTES = [
+    {q:"We are what we repeatedly do.", a:"Will Durant"},
+    {q:"Do not pray for an easy life. Pray for the strength to endure a difficult one.", a:"Bruce Lee"},
+    {q:"Discipline is the bridge between goals and accomplishment.", a:"Jim Rohn"},
+    {q:"It always seems impossible until it's done.", a:"Nelson Mandela"},
+    {q:"What stands in the way becomes the way.", a:"Marcus Aurelius"},
+    {q:"The only way to do great work is to love what you do.", a:"Steve Jobs"},
+    {q:"Be water, my friend.", a:"Bruce Lee"},
+    {q:"We suffer more often in imagination than in reality.", a:"Seneca"},
+    {q:"Well done is better than well said.", a:"Benjamin Franklin"},
+    {q:"Don't count the days. Make the days count.", a:"Muhammad Ali"},
+    {q:"Rest at the end, not in the middle.", a:"Kobe Bryant"},
+    {q:"Discipline equals freedom.", a:"Jocko Willink"},
+    {q:"Do what you can, with what you have, where you are.", a:"Theodore Roosevelt"},
+    {q:"The way to get started is to quit talking and begin doing.", a:"Walt Disney"},
+    {q:"Nothing in life is to be feared. It is only to be understood.", a:"Marie Curie"},
+    {q:"When you know better, do better.", a:"Maya Angelou"},
+    {q:"The most difficult thing is the decision to act. The rest is merely tenacity.", a:"Amelia Earhart"},
+    {q:"Strength does not come from winning. Your struggles develop your strengths.", a:"Arnold Schwarzenegger"},
+    {q:"If you spend too much time thinking about a thing, you'll never get it done.", a:"Bruce Lee"},
+    {q:"Knowing is not enough, we must apply. Willing is not enough, we must do.", a:"Goethe"},
+    {q:"Genius is one percent inspiration and ninety-nine percent perspiration.", a:"Thomas Edison"}
+  ];
+  var state = {items:[], checks:{}, notes:{}, locked:false};
+  var sel = 0, tab = "day", editing = false, noteOpen = null, addOpen = null;
+  var LS = "livemaxing.v1";
+
+  function dayDate(i){ return new Date(START.getFullYear(),START.getMonth(),START.getDate()+i); }
+  function fmt(d){ return d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3); }
+  function todayIdx(){
+    var n = new Date(), t = new Date(n.getFullYear(),n.getMonth(),n.getDate());
+    return Math.round((t - START)/86400000);
+  }
+  function uid(){ return "i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+  function key(id,d){ return id+"|"+d; }
+  function itemsOf(c,d){ return state.items.filter(function(i){return i.cat===c && (i.day==null || i.day===d);}); }
+  function isDone(id,d){ return !!state.checks[key(id,d)]; }
+  function dayStats(d){
+    var vis = state.items.filter(function(i){return i.day==null || i.day===d;}), tot = vis.length, done = 0;
+    vis.forEach(function(i){ if(isDone(i.id,d)) done++; });
+    return {done:done, total:tot, pct: tot? Math.round(done*100/tot):0};
+  }
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text!=null) e.textContent = text;
+    return e;
+  }
+
+  // ---------- Saving (on this device) ----------
+  function status(t,ms){
+    document.getElementById("status").textContent = t||"";
+    if(ms) setTimeout(function(){ document.getElementById("status").textContent = ""; }, ms);
+  }
+  function save(){
+    try{ localStorage.setItem(LS, JSON.stringify(state)); }
+    catch(e){ status("Could not save on this device"); }
+  }
+  function load(){ try{ var s = localStorage.getItem(LS); return s? JSON.parse(s):null; }catch(e){ return null; } }
+  function adopt(s){
+    state = {
+      items: Array.isArray(s.items)? s.items.filter(function(i){return i&&i.id&&i.cat&&typeof i.text==="string";}) : [],
+      checks: (s.checks&&typeof s.checks==="object")? s.checks : {},
+      notes: (s.notes&&typeof s.notes==="object")? s.notes : {},
+      locked: !!s.locked
+    };
+  }
+
+  // ---------- Rendering ----------
+  function render(){
+    if(state.locked) editing = false;
+    document.getElementById("tabDay").className = "tab"+(tab==="day"?" on":"");
+    document.getElementById("tabOv").className = "tab"+(tab==="ov"?" on":"");
+    document.getElementById("editBtn").className = "btn"+(editing?" on":"");
+    document.getElementById("editBtn").textContent = state.locked? "Locked" : (editing? "Done":"Edit");
+    var t = todayIdx();
+    document.getElementById("sub").textContent =
+      t<0? "21 days · starts in "+(-t)+(t===-1?" day":" days") : t>=N? "21 days · completed" : "21 days · today is day "+(t+1);
+    var v = document.getElementById("view");
+    var focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.cat : null;
+    var keep = focus? document.activeElement.value : "";
+    v.textContent = "";
+    if(tab==="day") renderDay(v,t); else renderOv(v,t);
+    if(focus){ var f = v.querySelector('input[data-cat="'+focus+'"]'); if(f){ f.value = keep; } }
+  }
+
+  function noteEditor(it){
+    var box = el("div","ned");
+    var k = key(it.id,sel);
+    var inp = document.createElement("input");
+    inp.placeholder = "Note, e.g. book or duration"; inp.maxLength = 120; inp.value = state.notes[k] || "";
+    function saveNote(){ var x = inp.value.trim(); if(x) state.notes[k] = x; else delete state.notes[k]; save(); }
+    inp.onkeydown = function(e){ if(e.key==="Enter"){ e.preventDefault(); saveNote(); noteOpen = null; render(); } };
+    inp.onblur = saveNote;
+    box.appendChild(inp);
+    if(it.day != null){
+      var rm = el("button","rm","Remove");
+      rm.onclick = function(){
+        state.items = state.items.filter(function(z){return z.id!==it.id;});
+        delete state.notes[k]; delete state.checks[k];
+        save(); noteOpen = null; render();
+      };
+      box.appendChild(rm);
+    }
+    setTimeout(function(){ inp.focus(); },0);
+    return box;
+  }
+
+  function renderDay(v,t){
+    // Quote of the day
+    var q = QUOTES[Math.max(0, Math.min(N-1, sel))];
+    var qb = el("div","quote");
+    qb.appendChild(el("p",null,q.q));
+    qb.appendChild(el("small",null,q.a));
+    v.appendChild(qb);
+
+    // Day strip
+    var strip = el("div","days");
+    for(var i=0;i<N;i++){
+      (function(i){
+        var d = dayDate(i), s = dayStats(i);
+        var b = el("button","day"+(i===sel?" on":"")+(i===t?" today":"")+(s.total&&s.done===s.total?" full":""));
+        b.appendChild(el("small",null,WD[d.getDay()]));
+        b.appendChild(el("b",null,String(d.getDate())));
+        b.onclick = function(){ sel = i; noteOpen = null; addOpen = null; render(); };
+        strip.appendChild(b);
+      })(i);
+    }
+    v.appendChild(strip);
+    // touch scrolls natively; mouse wheel and mouse drag are added for the computer
+    strip.addEventListener("wheel",function(e){ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ strip.scrollLeft += e.deltaY; e.preventDefault(); } },{passive:false});
+    var dragX = null;
+    strip.addEventListener("pointerdown",function(e){ if(e.pointerType==="mouse") dragX = e.clientX + strip.scrollLeft; });
+    strip.addEventListener("pointermove",function(e){ if(dragX!==null && e.buttons===1) strip.scrollLeft = dragX - e.clientX; });
+    strip.addEventListener("pointerup",function(){ dragX = null; });
+    strip.addEventListener("pointerleave",function(){ dragX = null; });
+    var onDay = strip.querySelector(".day.on");
+    if(onDay) strip.scrollLeft = onDay.offsetLeft - strip.clientWidth/2 + onDay.offsetWidth/2;
+
+    // Big day header
+    var s = dayStats(sel), d = dayDate(sel);
+    var head = el("div","dayhead");
+    var left = el("div");
+    left.appendChild(el("div","big",WDL[d.getDay()]+", "+d.getDate()));
+    var ds = el("div","dsub",MONTHS[d.getMonth()]+" "+d.getFullYear()+" · Day "+(sel+1)+" of "+N);
+    if(sel===t){ ds.appendChild(document.createTextNode(" · ")); ds.appendChild(el("b",null,"Today")); }
+    left.appendChild(ds);
+    head.appendChild(left);
+    head.appendChild(el("div","cnt",s.done+" / "+s.total));
+    v.appendChild(head);
+    var bar = el("div","bar"), fill = el("i"); fill.style.width = s.pct+"%"; bar.appendChild(fill);
+    v.appendChild(bar);
+
+    CATS.forEach(function(c){
+      var its = itemsOf(c.id,sel);
+      var done = its.filter(function(i){return isDone(i.id,sel);}).length;
+      var card = el("div","cat");
+      var h = el("h2");
+      h.appendChild(el("div",null,c.name));
+      h.appendChild(el("span",null,its.length? done+" / "+its.length : ""));
+      card.appendChild(h);
+      if(!its.length) card.appendChild(el("div","empty","Nothing here yet"));
+      its.forEach(function(it){
+        if(editing){
+          if(it.day!=null) return;
+          var tl = el("div","tile");
+          var row = el("div","edit");
+          var inp = document.createElement("input"); inp.value = it.text; inp.maxLength = 80;
+          inp.onchange = function(){ var x = inp.value.trim(); if(x){ it.text = x; save(); } else inp.value = it.text; };
+          var del = el("button","x","\u00d7"); del.setAttribute("aria-label","Delete");
+          del.onclick = function(){
+            state.items = state.items.filter(function(z){return z.id!==it.id;});
+            save(); render();
+          };
+          row.appendChild(inp); row.appendChild(del); tl.appendChild(row); card.appendChild(tl);
+        } else {
+          var tile = el("div","tile");
+          var dn = isDone(it.id,sel);
+          var row2 = el("div","item"+(dn?" done":""));
+          row2.appendChild(el("div","box",dn?"\u2713":""));
+          var nk = key(it.id,sel);
+          var tw = el("div","t"); tw.appendChild(el("div",null,it.text));
+          if(state.notes[nk]) tw.appendChild(el("div","nt",state.notes[nk]));
+          row2.appendChild(tw);
+          var nb = el("button","nb"+(state.notes[nk]?" has":""));
+          nb.setAttribute("aria-label","Note");
+          nb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+          nb.onclick = function(e){ e.stopPropagation(); noteOpen = (noteOpen===it.id)? null : it.id; render(); };
+          row2.appendChild(nb);
+          row2.onclick = function(){
+            var k = key(it.id,sel);
+            if(state.checks[k]) delete state.checks[k]; else state.checks[k] = 1;
+            save(); render();
+          };
+          tile.appendChild(row2);
+          if(noteOpen===it.id) tile.appendChild(noteEditor(it));
+          card.appendChild(tile);
+        }
+      });
+      var add = el("div","add");
+      var ai = document.createElement("input");
+      ai.placeholder = state.locked? "Just for this day" : "New item"; ai.maxLength = 80; ai.dataset.cat = c.id;
+      var ab = el("button",null,"Add");
+      function doAdd(){
+        var x = ai.value.trim(); if(!x) return;
+        var ni = {id:uid(),cat:c.id,text:x}; if(state.locked){ ni.day = sel; addOpen = null; }
+        state.items.push(ni);
+        save(); ai.value = ""; render();
+      }
+      ai.onkeydown = function(e){ if(e.key==="Enter"){ e.preventDefault(); doAdd(); } };
+      ab.onclick = doAdd;
+      if(!state.locked || addOpen===c.id){
+        add.appendChild(ai); add.appendChild(ab); card.appendChild(add);
+        if(state.locked) setTimeout(function(){ ai.focus(); },0);
+      } else if(!editing){
+        var pl = el("button","plus","+"); pl.setAttribute("aria-label","Add for this day only");
+        pl.onclick = function(){ addOpen = c.id; render(); };
+        card.appendChild(pl);
+      }
+      v.appendChild(card);
+    });
+    if(editing && !state.locked && state.items.length){
+      var lk = el("div","lockbox");
+      lk.appendChild(el("p","note","Done adding? Lock the list: nothing new can be added afterwards, you can only check things off."));
+      var lb = el("button","btn","Lock list");
+      lb.onclick = function(){ state.locked = true; editing = false; save(); render(); };
+      lk.appendChild(lb); v.appendChild(lk);
+    }
+  }
+
+  function renderOv(v,t){
+    var card = el("div","cat");
+    var h = el("h2"); h.appendChild(el("div",null,"Progress")); card.appendChild(h);
+    var perfect = 0, streak = 0, run = 0;
+    for(var i=0;i<N;i++){
+      var s = dayStats(i);
+      if(s.total && s.done===s.total){ perfect++; run++; if(run>streak) streak = run; } else run = 0;
+    }
+    card.appendChild(el("p","note","Perfect days: "+perfect+" · Longest streak: "+streak));
+    var tile = el("div","tile tbl");
+    var tb = document.createElement("table");
+    var hr = document.createElement("tr");
+    ["Day","Total"].concat(CATS.map(function(c){return c.short;})).forEach(function(x){ var th = document.createElement("th"); th.textContent = x; hr.appendChild(th); });
+    tb.appendChild(hr);
+    for(var d=0; d<N; d++){
+      var tr = document.createElement("tr");
+      tr.style.cursor = "pointer";
+      (function(d){ tr.onclick = function(){ sel = d; tab = "day"; render(); }; })(d);
+      var dt = dayDate(d);
+      var c0 = document.createElement("td"); c0.textContent = WD[dt.getDay()]+" "+fmt(dt); if(d===t) c0.style.fontWeight = "700"; tr.appendChild(c0);
+      var st = dayStats(d);
+      tr.appendChild(pcCell(st.total? st.pct : null));
+      CATS.forEach(function(c){
+        var its = itemsOf(c.id,d);
+        var dn = its.filter(function(i){return isDone(i.id,d);}).length;
+        tr.appendChild(pcCell(its.length? Math.round(dn*100/its.length) : null));
+      });
+      tb.appendChild(tr);
+    }
+    tile.appendChild(tb); card.appendChild(tile);
+
+    // Backup: the data lives only on this phone
+    var bk = el("div","tile bk");
+    bk.appendChild(el("p","note","Backup: your data is stored only on this phone. Copy a backup now and then."));
+    var ta = document.createElement("textarea");
+    var apply = el("button","btn","Apply"); apply.style.display = "none"; apply.style.marginLeft = "8px";
+    var cb = el("button","btn","Copy backup");
+    cb.onclick = function(){
+      var s = JSON.stringify(state);
+      function fallback(){ ta.value = s; ta.style.display = "block"; ta.select(); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(s).then(function(){ status("Backup copied",1500); }, fallback);
+      } else fallback();
+    };
+    var rb = el("button","btn","Restore"); rb.style.marginLeft = "8px";
+    rb.onclick = function(){ ta.value = ""; ta.placeholder = "Paste your backup here, then tap Apply"; ta.style.display = "block"; apply.style.display = "inline-block"; ta.focus(); };
+    apply.onclick = function(){
+      try{
+        var p = JSON.parse(ta.value);
+        if(!p || !Array.isArray(p.items)) throw new Error("bad");
+        adopt(p); save(); render(); status("Backup restored",1500);
+      }catch(e){ status("That is not a valid backup",2000); }
+    };
+    bk.appendChild(cb); bk.appendChild(rb); bk.appendChild(apply); bk.appendChild(ta);
+    card.appendChild(bk);
+    v.appendChild(card);
+  }
+  function pcCell(p){
+    var td = document.createElement("td");
+    td.appendChild(el("span","pc"+(p===100?" hi":""), p==null? "\u2013" : p+"%"));
+    return td;
+  }
+
+  document.getElementById("tabDay").onclick = function(){ tab="day"; render(); };
+  document.getElementById("tabOv").onclick = function(){ tab="ov"; render(); };
+  var unlockT = null, unlockArm = false;
+  document.getElementById("editBtn").onclick = function(){
+    if(state.locked){
+      if(!unlockArm){
+        unlockArm = true; document.getElementById("editBtn").textContent = "Tap again to unlock";
+        clearTimeout(unlockT); unlockT = setTimeout(function(){ unlockArm = false; render(); }, 4000); return;
+      }
+      unlockArm = false; clearTimeout(unlockT); state.locked = false; editing = true; save(); render(); return;
+    }
+    editing = !editing; if(tab!=="day") tab="day"; render();
+  };
+
+  // ---------- Start ----------
+  var t0 = todayIdx();
+  sel = t0<0? 0 : (t0>=N? N-1 : t0);
+  var stored = load();
+  if(stored) adopt(stored);
+  else { state.items = SEED.map(function(x,i){ return {id:"s"+i, cat:x[0], text:x[1]}; }); save(); }
+  render();
+
+  if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
+})();
+</script>
+</body>
+</html>
