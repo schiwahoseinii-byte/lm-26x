@@ -328,19 +328,20 @@ th:first-child,td:first-child{text-align:left}
       });
       var add = el("div","add");
       var ai = document.createElement("input");
-      ai.placeholder = state.locked? "Just for this day" : "New item"; ai.maxLength = 80; ai.dataset.cat = c.id;
+      var perm = editing && !state.locked;
+      ai.placeholder = perm? "New item (all days)" : "Just for this day"; ai.maxLength = 80; ai.dataset.cat = c.id;
       var ab = el("button",null,"Add");
       function doAdd(){
         var x = ai.value.trim(); if(!x) return;
-        var ni = {id:uid(),cat:c.id,text:x}; if(state.locked){ ni.day = sel; addOpen = null; }
+        var ni = {id:uid(),cat:c.id,text:x}; if(!perm){ ni.day = sel; addOpen = null; }
         state.items.push(ni);
         save(); ai.value = ""; render();
       }
       ai.onkeydown = function(e){ if(e.key==="Enter"){ e.preventDefault(); doAdd(); } };
       ab.onclick = doAdd;
-      if(!state.locked || addOpen===c.id){
+      if(perm || addOpen===c.id){
         add.appendChild(ai); add.appendChild(ab); card.appendChild(add);
-        if(state.locked) setTimeout(function(){ ai.focus(); },0);
+        if(!perm) setTimeout(function(){ ai.focus(); },0);
       } else if(!editing){
         var pl = el("button","plus","+"); pl.setAttribute("aria-label","Add for this day only");
         pl.onclick = function(){ addOpen = c.id; render(); };
