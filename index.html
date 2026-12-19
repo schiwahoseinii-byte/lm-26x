@@ -106,6 +106,7 @@ th:first-child,td:first-child{text-align:left}
   <div class="tabs">
     <button class="tab on" id="tabDay">Day</button>
     <button class="tab" id="tabPlan">Flow</button>
+    <button class="tab" id="tabShop">Shop</button>
     <button class="tab" id="tabOv">Overview</button>
   </div>
   <div id="view"></div>
@@ -160,7 +161,7 @@ th:first-child,td:first-child{text-align:left}
     {q:"Knowing is not enough, we must apply. Willing is not enough, we must do.", a:"Goethe"},
     {q:"Genius is one percent inspiration and ninety-nine percent perspiration.", a:"Thomas Edison"}
   ];
-  var state = {items:[], checks:{}, notes:{}, plan:{}, locked:false};
+  var state = {items:[], checks:{}, notes:{}, plan:{}, shop:[], locked:false};
   var sel = 0, tab = "day", editing = false, noteOpen = null, addOpen = null, rendering = false;
   var LS = "livemaxing.v1";
 
@@ -202,6 +203,7 @@ th:first-child,td:first-child{text-align:left}
       checks: (s.checks&&typeof s.checks==="object")? s.checks : {},
       notes: (s.notes&&typeof s.notes==="object")? s.notes : {},
       plan: (s.plan&&typeof s.plan==="object")? s.plan : {},
+      shop: Array.isArray(s.shop)? s.shop.filter(function(i){return i&&i.id&&typeof i.text==="string";}) : [],
       locked: !!s.locked
     };
   }
@@ -211,6 +213,7 @@ th:first-child,td:first-child{text-align:left}
     if(state.locked) editing = false;
     document.getElementById("tabDay").className = "tab"+(tab==="day"?" on":"");
     document.getElementById("tabPlan").className = "tab"+(tab==="plan"?" on":"");
+    document.getElementById("tabShop").className = "tab"+(tab==="shop"?" on":"");
     document.getElementById("tabOv").className = "tab"+(tab==="ov"?" on":"");
     document.getElementById("editBtn").className = "btn"+(editing?" on":"");
     document.getElementById("editBtn").textContent = state.locked? "Locked" : (editing? "Done":"Edit");
@@ -224,7 +227,7 @@ th:first-child,td:first-child{text-align:left}
     rendering = true;
     v.style.minHeight = v.offsetHeight+"px";
     v.textContent = "";
-    if(tab==="day") renderDay(v,t); else if(tab==="plan") renderPlan(v,t); else renderOv(v,t);
+    if(tab==="day") renderDay(v,t); else if(tab==="plan") renderPlan(v,t); else if(tab==="shop") renderShop(v); else renderOv(v,t);
     if(focus){ var f = v.querySelector('input[data-cat="'+focus+'"]'); if(f){ f.value = keep; } }
     v.style.minHeight = "";
     window.scrollTo(0,sy);
@@ -276,6 +279,51 @@ th:first-child,td:first-child{text-align:left}
     strip.addEventListener("pointerleave",function(){ dragX = null; });
     var onDay = strip.querySelector(".day.on");
     if(onDay) strip.scrollLeft = onDay.offsetLeft - strip.clientWidth/2 + onDay.offsetWidth/2;
+  }
+
+  function renderShop(v){
+    var head = el("div","dayhead"), left = el("div");
+    left.appendChild(el("div","big","Shopping"));
+    left.appendChild(el("div","dsub","Things to buy"));
+    head.appendChild(left);
+    var open = state.shop.filter(function(i){return !i.done;}), done = state.shop.filter(function(i){return i.done;});
+    head.appendChild(el("div","cnt",state.shop.length? done.length+" / "+state.shop.length : ""));
+    v.appendChild(head);
+    var box = el("div","tile"); box.style.marginTop = "22px";
+    var row = el("div","add"); row.style.padding = "0 12px";
+    var inp = document.createElement("input");
+    inp.placeholder = "Add item"; inp.maxLength = 60; inp.dataset.cat = "shop";
+    var ab = el("button",null,"Add");
+    function doAdd(refocus){
+      var x = inp.value.trim(); if(!x) return;
+      state.shop.push({id:uid(), text:x, done:false});
+      save(); inp.value = ""; render();
+      if(refocus){ var n = document.querySelector('input[data-cat="shop"]'); if(n) n.focus(); }
+    }
+    inp.onkeydown = function(e){ if(e.key==="Enter"){ e.preventDefault(); doAdd(true); } };
+    inp.onblur = function(){ if(!rendering && inp.value.trim()) doAdd(false); };
+    ab.onmousedown = function(e){ e.preventDefault(); };
+    ab.onclick = function(){ doAdd(true); };
+    row.appendChild(inp); row.appendChild(ab); box.appendChild(row); v.appendChild(box);
+    var list = el("div"); list.style.marginTop = "14px";
+    if(!state.shop.length) list.appendChild(el("div","empty","Nothing on the list"));
+    open.concat(done).forEach(function(it){
+      var tile = el("div","tile");
+      var r = el("div","item"+(it.done?" done":""));
+      r.appendChild(el("div","box",it.done?"\u2713":""));
+      r.appendChild(el("div","t",it.text));
+      var x = el("button","nb","\u00d7"); x.style.fontSize = "20px"; x.style.lineHeight = "1"; x.setAttribute("aria-label","Delete");
+      x.onclick = function(e){ e.stopPropagation(); state.shop = state.shop.filter(function(z){return z.id!==it.id;}); save(); render(); };
+      r.appendChild(x);
+      r.onclick = function(){ it.done = !it.done; save(); render(); };
+      tile.appendChild(r); list.appendChild(tile);
+    });
+    v.appendChild(list);
+    if(done.length){
+      var cl = el("button","rm","Clear checked ("+done.length+")"); cl.style.marginTop = "10px";
+      cl.onclick = function(){ state.shop = state.shop.filter(function(z){return !z.done;}); save(); render(); };
+      v.appendChild(cl);
+    }
   }
 
   function renderPlan(v,t){
@@ -472,6 +520,7 @@ th:first-child,td:first-child{text-align:left}
 
   document.getElementById("tabDay").onclick = function(){ tab="day"; render(); window.scrollTo(0,0); };
   document.getElementById("tabPlan").onclick = function(){ tab="plan"; render(); window.scrollTo(0,0); };
+  document.getElementById("tabShop").onclick = function(){ tab="shop"; render(); window.scrollTo(0,0); };
   document.getElementById("tabOv").onclick = function(){ tab="ov"; render(); window.scrollTo(0,0); };
   var unlockT = null, unlockArm = false;
   document.getElementById("editBtn").onclick = function(){
