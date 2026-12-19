@@ -86,6 +86,13 @@ th{font-size:11px;font-weight:600;color:var(--mute);border-top:0}
 th:first-child,td:first-child{text-align:left}
 .pc{color:var(--mute)}
 .pc.hi{color:var(--acc);font-weight:700}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-top:22px;overflow:hidden}
+.hr{display:flex;align-items:center;gap:12px;padding:0 12px;border-top:1px solid var(--line)}
+.hr:first-child{border-top:0}
+.hr b{flex:0 0 42px;font-size:13px;font-weight:600;color:var(--mute)}
+.hr.now b{color:var(--acc)}
+.hr input{flex:1;min-width:0;background:none;color:var(--text);border:0;padding:13px 0;font:inherit;font-size:16px;outline:0}
+.hr input::placeholder{color:var(--mute);opacity:.35}
 .status{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:var(--mute);pointer-events:none}
 </style>
 </head>
@@ -97,6 +104,7 @@ th:first-child,td:first-child{text-align:left}
   </header>
   <div class="tabs">
     <button class="tab on" id="tabDay">Day</button>
+    <button class="tab" id="tabPlan">Plan</button>
     <button class="tab" id="tabOv">Overview</button>
   </div>
   <div id="view"></div>
@@ -150,7 +158,7 @@ th:first-child,td:first-child{text-align:left}
     {q:"Knowing is not enough, we must apply. Willing is not enough, we must do.", a:"Goethe"},
     {q:"Genius is one percent inspiration and ninety-nine percent perspiration.", a:"Thomas Edison"}
   ];
-  var state = {items:[], checks:{}, notes:{}, locked:false};
+  var state = {items:[], checks:{}, notes:{}, plan:{}, locked:false};
   var sel = 0, tab = "day", editing = false, noteOpen = null, addOpen = null, rendering = false;
   var LS = "livemaxing.v1";
 
@@ -191,6 +199,7 @@ th:first-child,td:first-child{text-align:left}
       items: Array.isArray(s.items)? s.items.filter(function(i){return i&&i.id&&i.cat&&typeof i.text==="string";}) : [],
       checks: (s.checks&&typeof s.checks==="object")? s.checks : {},
       notes: (s.notes&&typeof s.notes==="object")? s.notes : {},
+      plan: (s.plan&&typeof s.plan==="object")? s.plan : {},
       locked: !!s.locked
     };
   }
@@ -199,6 +208,7 @@ th:first-child,td:first-child{text-align:left}
   function render(){
     if(state.locked) editing = false;
     document.getElementById("tabDay").className = "tab"+(tab==="day"?" on":"");
+    document.getElementById("tabPlan").className = "tab"+(tab==="plan"?" on":"");
     document.getElementById("tabOv").className = "tab"+(tab==="ov"?" on":"");
     document.getElementById("editBtn").className = "btn"+(editing?" on":"");
     document.getElementById("editBtn").textContent = state.locked? "Locked" : (editing? "Done":"Edit");
@@ -212,7 +222,7 @@ th:first-child,td:first-child{text-align:left}
     rendering = true;
     v.style.minHeight = v.offsetHeight+"px";
     v.textContent = "";
-    if(tab==="day") renderDay(v,t); else renderOv(v,t);
+    if(tab==="day") renderDay(v,t); else if(tab==="plan") renderPlan(v,t); else renderOv(v,t);
     if(focus){ var f = v.querySelector('input[data-cat="'+focus+'"]'); if(f){ f.value = keep; } }
     v.style.minHeight = "";
     window.scrollTo(0,sy);
@@ -241,14 +251,7 @@ th:first-child,td:first-child{text-align:left}
     return box;
   }
 
-  function renderDay(v,t){
-    // Quote of the day
-    var q = QUOTES[Math.max(0, Math.min(N-1, sel))];
-    var qb = el("div","quote");
-    qb.appendChild(el("p",null,q.q));
-    qb.appendChild(el("small",null,q.a));
-    v.appendChild(qb);
-
+  function buildStrip(v,t){
     // Day strip
     var strip = el("div","days");
     for(var i=0;i<N;i++){
@@ -271,6 +274,42 @@ th:first-child,td:first-child{text-align:left}
     strip.addEventListener("pointerleave",function(){ dragX = null; });
     var onDay = strip.querySelector(".day.on");
     if(onDay) strip.scrollLeft = onDay.offsetLeft - strip.clientWidth/2 + onDay.offsetWidth/2;
+  }
+
+  function renderPlan(v,t){
+    buildStrip(v,t);
+    var d = dayDate(sel);
+    var head = el("div","dayhead"), left = el("div");
+    left.appendChild(el("div","big",WDL[d.getDay()]+", "+d.getDate()));
+    var ds = el("div","dsub","Plan your day");
+    left.appendChild(ds); head.appendChild(left); v.appendChild(head);
+    var list = el("div","plan");
+    var nowH = (sel===t)? new Date().getHours() : -1;
+    for(var h=6; h<=23; h++){
+      (function(h){
+        var k = sel+"|"+h;
+        var row = el("div","hr"+(h===nowH?" now":""));
+        row.appendChild(el("b",null,(h<10?"0":"")+h+":00"));
+        var inp = document.createElement("input");
+        inp.maxLength = 120; inp.value = state.plan[k] || ""; inp.placeholder = "\u2013";
+        inp.setAttribute("aria-label",h+":00");
+        inp.oninput = function(){ var x = inp.value; if(x.trim()) state.plan[k] = x; else delete state.plan[k]; save(); };
+        inp.onkeydown = function(e){ if(e.key==="Enter"){ e.preventDefault(); inp.blur(); } };
+        row.appendChild(inp); list.appendChild(row);
+      })(h);
+    }
+    v.appendChild(list);
+  }
+
+  function renderDay(v,t){
+    // Quote of the day
+    var q = QUOTES[Math.max(0, Math.min(N-1, sel))];
+    var qb = el("div","quote");
+    qb.appendChild(el("p",null,q.q));
+    qb.appendChild(el("small",null,q.a));
+    v.appendChild(qb);
+
+    buildStrip(v,t);
 
     // Big day header
     var s = dayStats(sel), d = dayDate(sel);
@@ -430,6 +469,7 @@ th:first-child,td:first-child{text-align:left}
   }
 
   document.getElementById("tabDay").onclick = function(){ tab="day"; render(); window.scrollTo(0,0); };
+  document.getElementById("tabPlan").onclick = function(){ tab="plan"; render(); window.scrollTo(0,0); };
   document.getElementById("tabOv").onclick = function(){ tab="ov"; render(); window.scrollTo(0,0); };
   var unlockT = null, unlockArm = false;
   document.getElementById("editBtn").onclick = function(){
