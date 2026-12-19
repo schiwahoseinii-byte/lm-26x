@@ -86,12 +86,13 @@ th{font-size:11px;font-weight:600;color:var(--mute);border-top:0}
 th:first-child,td:first-child{text-align:left}
 .pc{color:var(--mute)}
 .pc.hi{color:var(--acc);font-weight:700}
-.plan{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-top:18px;overflow:hidden}
-.hr{display:flex;align-items:center;gap:10px;padding:0 12px;border-top:1px solid var(--line)}
-.hr:first-child{border-top:0}
-.hr b{flex:0 0 40px;font-size:12px;font-weight:600;color:var(--mute)}
+.plan{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(9,auto);grid-auto-flow:column;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-top:18px;overflow:hidden}
+.hr{display:flex;align-items:center;gap:6px;padding:0 10px;min-width:0;border-top:1px solid var(--line)}
+.hr:first-child,.hr:nth-child(10){border-top:0}
+.hr:nth-child(n+10){border-left:1px solid var(--line)}
+.hr b{flex:0 0 34px;font-size:11px;font-weight:600;color:var(--mute)}
 .hr.now b{color:var(--acc)}
-.hr input{flex:1;min-width:0;background:none;color:var(--text);border:0;padding:6px 0;font:inherit;font-size:16px;outline:0}
+.hr input{flex:1;min-width:0;background:none;color:var(--text);border:0;padding:9px 0;font:inherit;font-size:16px;outline:0}
 .hr input::placeholder{color:var(--mute);opacity:.35}
 .status{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:var(--mute);pointer-events:none}
 </style>
@@ -291,7 +292,7 @@ th:first-child,td:first-child{text-align:left}
         var row = el("div","hr"+(h===nowH?" now":""));
         row.appendChild(el("b",null,(h<10?"0":"")+h+":00"));
         var inp = document.createElement("input");
-        inp.maxLength = 40; inp.value = state.plan[k] || ""; inp.placeholder = "\u2013";
+        inp.maxLength = 24; inp.value = state.plan[k] || ""; inp.placeholder = "\u2013";
         inp.setAttribute("aria-label",h+":00");
         inp.oninput = function(){ var x = inp.value; if(x.trim()) state.plan[k] = x; else delete state.plan[k]; save(); };
         inp.onkeydown = function(e){ if(e.key==="Enter"){ e.preventDefault(); inp.blur(); } };
