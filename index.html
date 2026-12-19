@@ -72,7 +72,7 @@ h1{margin:0;font-size:27px;font-weight:600;line-height:1.1;letter-spacing:-.02em
 .add{display:flex;gap:8px;align-items:center;padding:0 2px}
 .add input{flex:1;min-width:0;background:none;color:var(--text);border:0;padding:9px 0;font:inherit;font-size:16px;outline:0}
 .add input::placeholder{color:var(--mute);opacity:.4}
-.add button{background:none;border:0;color:var(--mute);opacity:.4;padding:6px 2px;font-family:inherit;font-size:12px;cursor:pointer}
+.add button{background:none;border:0;color:var(--acc);opacity:.9;padding:8px 6px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .plus{display:block;background:none;border:0;color:var(--mute);opacity:.3;font:inherit;font-size:18px;line-height:1;padding:4px 2px;cursor:pointer}
 .empty{color:var(--mute);font-size:14px;padding:4px 2px 8px;opacity:.7}
 .note{color:var(--mute);font-size:14px;margin:0 0 12px}
@@ -151,7 +151,7 @@ th:first-child,td:first-child{text-align:left}
     {q:"Genius is one percent inspiration and ninety-nine percent perspiration.", a:"Thomas Edison"}
   ];
   var state = {items:[], checks:{}, notes:{}, locked:false};
-  var sel = 0, tab = "day", editing = false, noteOpen = null, addOpen = null;
+  var sel = 0, tab = "day", editing = false, noteOpen = null, addOpen = null, rendering = false;
   var LS = "livemaxing.v1";
 
   function dayDate(i){ return new Date(START.getFullYear(),START.getMonth(),START.getDate()+i); }
@@ -208,9 +208,15 @@ th:first-child,td:first-child{text-align:left}
     var v = document.getElementById("view");
     var focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.cat : null;
     var keep = focus? document.activeElement.value : "";
+    var sy = window.pageYOffset;
+    rendering = true;
+    v.style.minHeight = v.offsetHeight+"px";
     v.textContent = "";
     if(tab==="day") renderDay(v,t); else renderOv(v,t);
     if(focus){ var f = v.querySelector('input[data-cat="'+focus+'"]'); if(f){ f.value = keep; } }
+    v.style.minHeight = "";
+    window.scrollTo(0,sy);
+    rendering = false;
   }
 
   function noteEditor(it){
@@ -338,6 +344,8 @@ th:first-child,td:first-child{text-align:left}
         save(); ai.value = ""; render();
       }
       ai.onkeydown = function(e){ if(e.key==="Enter"){ e.preventDefault(); doAdd(); } };
+      ai.onblur = function(){ if(!rendering && ai.value.trim()) doAdd(); };
+      ab.onmousedown = function(e){ e.preventDefault(); };
       ab.onclick = doAdd;
       if(perm || addOpen===c.id){
         add.appendChild(ai); add.appendChild(ab); card.appendChild(add);
@@ -421,8 +429,8 @@ th:first-child,td:first-child{text-align:left}
     return td;
   }
 
-  document.getElementById("tabDay").onclick = function(){ tab="day"; render(); };
-  document.getElementById("tabOv").onclick = function(){ tab="ov"; render(); };
+  document.getElementById("tabDay").onclick = function(){ tab="day"; render(); window.scrollTo(0,0); };
+  document.getElementById("tabOv").onclick = function(){ tab="ov"; render(); window.scrollTo(0,0); };
   var unlockT = null, unlockArm = false;
   document.getElementById("editBtn").onclick = function(){
     if(state.locked){
